@@ -1,3 +1,15 @@
 HELP.md
 secret/secret.yml
+
 certs/
+
+.terraform/modules/modules.json
+.terraform/providers/registry.terraform.io/hashicorp/kubernetes/2.38.0/darwin_arm64/terraform-provider-kubernetes_v2.38.0_x5
+.terraform/providers/registry.terraform.io/hashicorp/kubernetes/2.38.0/darwin_arm64/LICENSE.txt
+
+kustomization.yml
+
+terraform.tfstate
+terraform.tfstate.backup
+
+module/secret/variables.tf
