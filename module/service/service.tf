@@ -3,7 +3,7 @@ resource "kubernetes_service" "bff-client" {
     name = "bff-client"
   }
   spec {
-    type = "NodePort"
+    # type = "NodePort"
     selector = {
       app = "bff-client"
     }
@@ -12,7 +12,7 @@ resource "kubernetes_service" "bff-client" {
       protocol    = "TCP"
       port        = 8080
       target_port = 8080
-      node_port   = 30080
+      # node_port   = 30080
     }
   }
 }

@@ -12,3 +12,8 @@ output "bff_certs_key_name" {
   description = "BFF service's certificate key name"
   value       = kubernetes_secret.bff_certs.metadata[0].name
 }
+
+output "bff_ingress_certs_key_name" {
+  description = "BFF ingress's certificate key name"
+  value       = kubernetes_secret.bff_ingress_certs.metadata[0].name
+}

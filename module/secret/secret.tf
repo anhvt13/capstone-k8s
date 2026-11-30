@@ -21,6 +21,17 @@ resource "kubernetes_secret" "bff_certs" {
   }
 }
 
+resource "kubernetes_secret" "bff_ingress_certs" {
+  metadata {
+    name = "bff-ingress-certs"
+  }
+  type = "kubernetes.io/tls"
+  data = {
+    "tls.crt" = file("${path.module}/../../certs/ingress/bff-ingress.crt")
+    "tls.key" = file("${path.module}/../../certs/ingress/bff-ingress.key")
+  }
+}
+
 resource "kubernetes_secret" "capstone_credentials" {
   metadata {
     name = "capstone-credentials"
