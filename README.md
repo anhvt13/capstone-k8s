@@ -23,7 +23,7 @@
 
 ![K8s Architecture Diagram](images/K8s-Architecting.jpg)
 
-### Solution - Kubernetes Ingress as the external entry point of BFF
+### Solution - Kubernetes Ingress as the external entry point of BFF service
 - Decision made: uses Kubernetes Ingress as the external entry point for the BFF microservice. HTTPS traffic is routed through a centralized NGINX Ingress Controller.
 - Alternatives considered:
    - Service NodePort type exposing:  -> Does NOT provide hostname-based routing, useful for local development
@@ -34,7 +34,32 @@
    - Hostname-based routing provides a centralized entry point as the architecture grows
    - Operational and network complexity: Introduces additional infrastructure component, deployment, configuration, proxy bound
 - Technical challenges:
-  - 
-   
+   - With the Docker driver on macOS, Minikube runs inside Docker's networking environment. The node's internal IP isn't directly routable from macOS.
+   - Keep getting the network connection timed out on domain `https://bff.com`
+- Ingress represent its IP address identical with minikube's IP address
+    
+| NAME        | CLASS | HOST    | ADDRESS      | PORTS   |
+|-------------|-------|---------|--------------|---------|
+| bff-ingress | nginx | bff.com | 192.168.49.2 | 80, 443 |  
 
+ - Ingress controller publish connection via Services NodePort
+
+ | NAME                      | TYPE     | CLUSTER-IP     | EXTERNAL-IP | PORT(S)                     |
+ |---------------------------|----------|----------------|-------------|-----------------------------|
+ | ingress-nginx-controller  | NodePort | 10.106.74.160  | none        | 80:31577/TCP, 443:32486/TCP |
+
+- Solution:
+- Establish a port forwarding from Mac to ingress controller published port: `sudo kubectl port-forward -n ingress-nginx service/ingress-nginx-controller 443:443`  
+  Mac: localhost:443 ──► Kubernetes: ingress-nginx-controller:443
+- Edit your Mac's hosts file: sudo nano /etc/hosts: `127.0.0.1 bff.com`
+- Access BFF service through custom domain with forwarded port: `https://bff.com`
+- Result:
+  - Access BFF service through NodePort  
+  ![Access_NodePort](images/K8s-NodePort.png)
+  - Access BFF service through domain `https://bff.com`  
+  ![Access_Domain](images/K8s-ingress.png)
+
+
+    
+    
 
