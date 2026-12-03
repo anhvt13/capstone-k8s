@@ -18,6 +18,7 @@
  - Caching Integration: Deploy Redis as a Kubernetes Deployment and expose it through a ClusterIP Service for internal application access
  - External Database Connectivity: Connect the Driver microservice to PostgreSQL hosted outside the Kubernetes cluster
  - Infrastructure as Code: Use Terraform with the Kubernetes Provider to define and manage Kubernetes resources, including Deployments, Services, Ingress, and Secrets
+ - Resource requests and limits establish container resource boundaries, while HorizontalPodAutoscaler (HPA) provides automatically scaling the workload to match demand
 
 ## Project Architecture
 
