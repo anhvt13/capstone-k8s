@@ -3,7 +3,7 @@ resource "kubernetes_deployment" "redis-deployment" {
     name = "redis-deployment"
   }
   spec {
-    replicas = 1
+    replicas = 2
     selector {
       match_labels = {
         app = "redis-cache"
@@ -19,12 +19,29 @@ resource "kubernetes_deployment" "redis-deployment" {
         container {
           name  = "redis-cache"
           image = "redis:8.10.3"
+
+          resources {
+            requests = {
+              memory : "256Mi"
+              cpu : "250m"
+            }
+            limits = {
+              memory : "512Mi"
+              # cpu: "250m"
+            }
+          }
+
           port {
             container_port = 6379
           }
         }
       }
     }
+  }
+  lifecycle {
+    ignore_changes = [
+      spec[0].replicas
+    ]
   }
 }
 
@@ -33,7 +50,7 @@ resource "kubernetes_deployment" "bff-deployment" {
     name = "bff-deployment"
   }
   spec {
-    replicas = 1
+    replicas = 2
     selector {
       match_labels = {
         app = "bff-client"
@@ -50,6 +67,18 @@ resource "kubernetes_deployment" "bff-deployment" {
           name              = "bff-client"
           image             = "anhvt13/bff-client:1.0.0"
           image_pull_policy = "IfNotPresent"
+
+          resources {
+            requests = {
+              memory : "256Mi"
+              cpu : "250m"
+            }
+            limits = {
+              memory : "512Mi"
+              # cpu: "250m"
+            }
+          }
+
           port {
             container_port = 8080
           }
@@ -133,15 +162,19 @@ resource "kubernetes_deployment" "bff-deployment" {
       }
     }
   }
+  lifecycle {
+    ignore_changes = [
+      spec[0].replicas
+    ]
+  }
 }
-
 
 resource "kubernetes_deployment" "driver-deployment" {
   metadata {
     name = "driver-deployment"
   }
   spec {
-    replicas = 1
+    replicas = 2
     selector {
       match_labels = {
         app = "driver-service"
@@ -158,6 +191,17 @@ resource "kubernetes_deployment" "driver-deployment" {
           name              = "driver-service"
           image             = "anhvt13/driver-service:3.0.0"
           image_pull_policy = "IfNotPresent"
+
+          resources {
+            requests = {
+              memory : "256Mi"
+              cpu : "250m"
+            }
+            limits = {
+              memory : "512Mi"
+              # cpu: "250m"
+            }
+          }
 
           port {
             container_port = 8082
@@ -236,6 +280,11 @@ resource "kubernetes_deployment" "driver-deployment" {
         }
       }
     }
+  }
+  lifecycle {
+    ignore_changes = [
+      spec[0].replicas
+    ]
   }
 }
 

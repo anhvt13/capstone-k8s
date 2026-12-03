@@ -21,3 +21,7 @@ module "ingress" {
   bff_client_svc_name        = module.service.bff_client_svc_name
   bff_ingress_certs_key_name = module.secret.bff_ingress_certs_key_name
 }
+
+module "hpa" {
+  source = "./module/hpa"
+}

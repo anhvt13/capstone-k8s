@@ -8,7 +8,7 @@ resource "kubernetes_service" "bff-client" {
       app = "bff-client"
     }
     port {
-      name        = "https"
+      name        = "bff-forwarding"
       protocol    = "TCP"
       port        = 8080
       target_port = 8080
@@ -27,7 +27,7 @@ resource "kubernetes_service" "driver-service" {
       app = "driver-service"
     }
     port {
-      name        = "https"
+      name        = "driver-forwarding"
       protocol    = "TCP"
       port        = 8082
       target_port = 8082
