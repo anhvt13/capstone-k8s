@@ -16,10 +16,25 @@ resource "kubernetes_deployment" "redis-deployment" {
         }
       }
       spec {
+        # Node eligibility
+        node_selector = {
+          "node-role.kubernetes.io/worker" = ""
+        }
+
+        # Pod distribution
+        topology_spread_constraint {
+          max_skew           = 1
+          topology_key       = "kubernetes.io/hostname" # built-in Kubernetes node label
+          when_unsatisfiable = "ScheduleAnyway"
+          label_selector {
+            match_labels = {
+              app = "redis-cache"
+            }
+          }
+        }
         container {
           name  = "redis-cache"
           image = "redis:8.10.3"
-
           resources {
             requests = {
               memory : "256Mi"
@@ -30,7 +45,6 @@ resource "kubernetes_deployment" "redis-deployment" {
               # cpu: "250m"
             }
           }
-
           port {
             container_port = 6379
           }
@@ -63,11 +77,26 @@ resource "kubernetes_deployment" "bff-deployment" {
         }
       }
       spec {
+        # Node eligibility
+        node_selector = {
+          "node-role.kubernetes.io/worker" = ""
+        }
+
+        # Pod distribution policy
+        topology_spread_constraint {
+          max_skew           = 1
+          topology_key       = "kubernetes.io/hostname" # built-in Kubernetes node label
+          when_unsatisfiable = "ScheduleAnyway"
+          label_selector {
+            match_labels = {
+              app = "bff-client"
+            }
+          }
+        }
         container {
           name              = "bff-client"
           image             = "anhvt13/bff-client:1.0.0"
           image_pull_policy = "IfNotPresent"
-
           resources {
             requests = {
               memory : "256Mi"
@@ -78,7 +107,6 @@ resource "kubernetes_deployment" "bff-deployment" {
               # cpu: "250m"
             }
           }
-
           port {
             container_port = 8080
           }
@@ -187,6 +215,22 @@ resource "kubernetes_deployment" "driver-deployment" {
         }
       }
       spec {
+        # Node eligibility
+        node_selector = {
+          "node-role.kubernetes.io/worker" = ""
+        }
+
+        # Pod distribution policy
+        topology_spread_constraint {
+          max_skew           = 1
+          topology_key       = "kubernetes.io/hostname" # built-in Kubernetes node label
+          when_unsatisfiable = "ScheduleAnyway"
+          label_selector {
+            match_labels = {
+              app = "driver-service"
+            }
+          }
+        }
         container {
           name              = "driver-service"
           image             = "anhvt13/driver-service:3.0.0"
@@ -202,7 +246,6 @@ resource "kubernetes_deployment" "driver-deployment" {
               # cpu: "250m"
             }
           }
-
           port {
             container_port = 8082
           }

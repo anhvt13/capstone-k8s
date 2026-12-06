@@ -60,6 +60,21 @@
   - Access BFF service through domain `https://bff.com`  
   ![Access_Domain](images/K8s-ingress.png)
 
+### Solution - Topology Spread Constraints
+- Decision made: Topology spread constraints to control how Pods are spread across your cluster among failure-domains such as regions, zones, nodes, and other user-defined topology domains.
+- Advantages: 
+  - This can help to achieve high availability as well as efficient resource utilization.
+  - Reduces the risk of concentrating replicas on a single node.
+- Trade-off: 
+  - DoNotSchedule: strictly distribution can leave Pods in Pending state when eligible nodes are unavailable or insufficient. This prioritizes placement guarantees over scheduling flexibility.
+  - ScheduleAnyway: scheduling flexibility help maintaining the desired replica count. May allow uneven distribution,
+
+Set up NoSchedule taint to prevents ordinary application Pods from being scheduled on the control-plane node.
+
+```
+kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
+```
+
 
     
     
