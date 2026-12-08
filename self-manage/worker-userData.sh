@@ -79,32 +79,3 @@ curl -LO https://github.com/kubernetes-sigs/cri-tools/releases/download/v1.37.0/
 sudo tar -C /usr/local/bin -xzf crictl-v1.37.0-linux-arm64.tar.gz
 crictl --version
 sudo crictl config runtime-endpoint unix:///run/containerd/containerd.sock
-
-#---Trouble shooting---#
-# RBAC (Role-Based Access Control) issue: Configure kubectl accessible from worker-node
-
-# 1.Retrieve the administrator kubeconfig from the master node, copy its contents
-sudo cat /etc/kubernetes/admin.conf
-
-# 2.On the worker node, back up the existing kubeconfig file and create the correct directory structure:
-sudo mv /root/.kube /root/.kube.backup
-sudo mkdir -p /root/.kube
-sudo chmod 700 /root/.kube
-
-# 3.Open the configuration file
-sudo nano /root/.kube/config
-
-# 4.Replace its contents with the administrator kubeconfig copied from the master node.
-
-# 5.Set appropriate ownership and permissions
-sudo chown root:root /root/.kube/config
-sudo chmod 600 /root/.kube/config
-
-# Verify the authenticated Kubernetes identity:
-sudo kubectl auth whoami
-Username:kubernetes-admin
-
-kubectl get nodes
-NAME           STATUS   ROLES           AGE   VERSION
-ip-10-0-2-71   Ready    <none>          60m   v1.37.3
-master         Ready    control-plane   37h   v1.37.3

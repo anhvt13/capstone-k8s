@@ -133,24 +133,24 @@ User "system:node:ip-10-0-2-71" cannot list resource "nodes"
 ```
  - Solution: overwrite node's kubeconfig with administrator kubeconfig from the master node - provides administrative access to the Kubernetes cluster
 
-#### 1.Retrieve the administrator kubeconfig from the master node, copy its contents
+#### 1. Retrieve the administrator kubeconfig from the master node, copy its contents
 `sudo cat /etc/kubernetes/admin.conf`
 
-#### 2.On the worker node, back up the existing kubeconfig file and create the correct directory structure:
+#### 2. On the worker node, back up the existing kubeconfig file and create the correct directory structure:
 ```
 sudo mv /root/.kube /root/.kube.backup
 sudo mkdir -p /root/.kube
 sudo chmod 700 /root/.kube
 ```
-#### 3.Open the configuration file
+#### 3. Open the configuration file
 `sudo nano /root/.kube/config`
-#### 4.Replace its contents with the administrator kubeconfig copied from the master node.
-#### 5.Set appropriate ownership and permissions
+#### 4. Replace its contents with the administrator kubeconfig copied from the master node.
+#### 5. Set appropriate ownership and permissions
 ```
 sudo chown root:root /root/.kube/config
 sudo chmod 600 /root/.kube/config
 ```
-#### 6.Verify the authenticated Kubernetes identity (execute at worker node): `sudo kubectl auth whoami`
+#### 6. Verify the authenticated Kubernetes identity (execute at worker node): `sudo kubectl auth whoami`
 Expecting output: `Username:kubernetes-admin`  
 
 Retrieve the same nodes status from master & worker nodes from: `kubectl get nodes`
