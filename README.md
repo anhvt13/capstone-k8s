@@ -98,14 +98,13 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
  - Configure Security Groups to allow required Kubernetes control-plane, node, and CNI traffic - following Kubernetes port & protocol [guideline](https://kubernetes.io/docs/reference/networking/ports-and-protocols/)
 #### 2. Install Container Runtime
  - Configure `containerd` to use systemd cgroups
- - Ensure the CRI plugin is enabled
  - Start and enable `containerd`
  - Configure `crictl` (container runtime CLI) to work with `containerd`
 #### 3. Install Kubernetes Components
  - `kubeadm`: Cluster initialization and node joining
  - `kubelet`: Node agent responsible for managing Pods
  - `kubectl`: CLI for interacting with the Kubernetes API
-#### 4. Install Container Network Runtime (CNI) Plugin
+#### 4. Install Container Network Interface (CNI) Plugin
  - Install a CNI plugin such as Calico. The CNI is responsible for:
  - Assigning Pod Network CIDR
  - Establishing Pod-to-Pod communication
