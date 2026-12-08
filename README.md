@@ -80,7 +80,7 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
 ## Project Objective
  - Build a self-managed kubernetes cluster manually using EC2 instances
  - Master Node - Control Plan: Manages the cluster and schedules workloads
- - Worker Nodes - Data Plan: Run application workloads inside Pods
+ - Worker Nodes - Data Plan: Run container workloads inside Pods
  - Container Runtime: containerd
  - Cluster Bootstrap: kubeadm
  - Pod Networking: CNI plugin (Calico)
@@ -92,8 +92,8 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
 
 ### Setup Master Node process
 #### 1. Provision EC2 Instances
- - Create one control-plane EC2 instance
- - Create one or more worker EC2 instances
+ - Create one EC2 instance as master node
+ - Create one or more  EC2 instances as worker node(s)
  - Place instances inside the same AWS VPC
  - Configure Security Groups to allow required Kubernetes control-plane, node, and CNI traffic - following Kubernetes port & protocol [guideline](https://kubernetes.io/docs/reference/networking/ports-and-protocols/)
 #### 2. Install Container Runtime
