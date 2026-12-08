@@ -97,8 +97,8 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
  - Place instances inside the same AWS VPC
  - Configure Security Groups to allow required Kubernetes control-plane, node, and CNI traffic - following Kubernetes port & protocol [guideline](https://kubernetes.io/docs/reference/networking/ports-and-protocols/)
 #### 2. Install Container Runtime
- - Configure `containerd` to use systemd cgroups
- - Start and enable `containerd`
+ - Install `containerd` as higher-level container runtime that manages the container lifecycle
+ - Install `runc` as low-level command tool that creates and runs containers
  - Configure `crictl` (container runtime CLI) to work with `containerd`
 #### 3. Install Kubernetes Components
  - `kubeadm`: Cluster initialization and node joining
@@ -111,11 +111,11 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
  - Configuring network interfaces and routes
  - Enabling communication between Pods across different worker nodes
 #### 5. Initialize Control Plan
-- Execute `sudo kubeadm init --pod-network-cidr=192.168.0.0/16 --service-cidr=10.96.0.0/12 --apiserver-advertise-address=<master-private-ip> --node-name master` which is responsible for:
-- Initializes the Kubernetes control plane: kube-apiserver, kube-scheduler, kube-controller-manager, etcd
-- Configure the Pod CIDR
-- Configure the Service CIDR
-- Configure kubectl
+ - Execute `sudo kubeadm init --pod-network-cidr=192.168.0.0/16 --service-cidr=10.96.0.0/12 --apiserver-advertise-address=<master-private-ip> --node-name master` which is responsible for:
+ - Initializes the Kubernetes control plane: kube-apiserver, kube-scheduler, kube-controller-manager, etcd
+ - Configure the Pod CIDR
+ - Configure the Service CIDR
+ - Configure kubectl
 
 ### Setup Worker Node process
 #### 1. Perform similarly process on Master Node on steps 1-4 
