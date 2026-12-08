@@ -13,3 +13,4 @@ terraform.tfstate
 terraform.tfstate.backup
 
 module/secret/variables.tf
+admin.conf
