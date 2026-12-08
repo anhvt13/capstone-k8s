@@ -125,6 +125,8 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
 `sudo kubeadm join <master-private-ip>:6443 --token <token> --discovery-token-ca-cert-hash sha256:<hash>`
 
 ### Trouble shooting
+
+---
  - Problem: worker node's kubeconfig was using its node authorization - which restricts its access to its own Node object and related resources. Executing on the EC2 worker node, Kubernetes returned an authorization error:
 ```
 kubectl get pods
@@ -162,6 +164,7 @@ Retrieve the same nodes status from master & worker nodes from: `kubectl get nod
 
 ### Kubernetes Networking
 
+---
 Three different network ranges serve different purposes.
 
 | NETWORK      | DEFAULT        | RESPONSIBILITY                     |
@@ -171,6 +174,11 @@ Three different network ranges serve different purposes.
 | Service CIDR | 10.96.0.0/12   | ClusterIP allocation               |
 
 ### Key Consideration: 
+
+---
  - Self-managed Kubernetes provides greater control over cluster architecture and configuration, but introduces additional operational complexity
 
 ### Upgrade Kubernetes cluster with `kubeadm`
+
+---
+
