@@ -197,7 +197,7 @@ Three different network ranges serve different purposes.
     sudo apt-cache madison kubeadm
    ```
 ### 2. Upgrading control plane nodes
-#### 2.1 `kubeadm` upgrade
+#### 2.1 Upgrade `kubeadm`
     ```
     # replace x in 1.37.x-* with the latest patch version
     sudo apt-mark unhold kubeadm && \
@@ -235,13 +235,13 @@ Three different network ranges serve different purposes.
    ```
 #### 2.2 For the other control plane nodes
  - Same as the first control plane node but **use**: `sudo kubeadm upgrade node` instead of `sudo kubeadm upgrade apply`
-#### 2.3 Drain the nodes
+#### 2.3 Drain the node
  - Safely evicts the running pods and marks it unschedulable - preventing the scheduler from placing any new pods onto it
    ```
    # replace <node-to-drain> with the name of your node you are draining
     kubectl drain <node-to-drain> --ignore-daemonsets
    ```
-#### 2.4 Upgrade kubelet and kubectl
+#### 2.4 Upgrade `kubelet` and `kubectl`
  - Upgrade the kubelet and kubectl
 ```
    # replace x in 1.37.x-* with the latest patch version
@@ -264,7 +264,7 @@ Three different network ranges serve different purposes.
 ### 3. Upgrading worker nodes
 #### 3.1 Align to next available minor release from Kubernetes package repository
  - [guidelines](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/change-package-repository/)
-#### 3.2 Upgrade kubeadm and kubectl
+#### 3.2 Upgrade `kubeadm` and `kubectl`
  ```
  sudo apt-mark unhold kubeadm kubectl && \
  sudo apt-get update && sudo apt-get install -y kubeadm='1.37.x-*' kubectl='1.37.x-*' && \
@@ -278,7 +278,7 @@ Three different network ranges serve different purposes.
  ```
  kubectl drain <node-to-drain> --ignore-daemonsets
  ```  
-#### 3.4 Upgrade kubelet
+#### 3.4 Upgrade `kubelet`
  - Upgrade the kubelet
  ```
 sudo apt-mark unhold kubelet && \
