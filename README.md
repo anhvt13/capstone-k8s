@@ -243,17 +243,17 @@ Three different network ranges serve different purposes.
    ```
 #### 2.4 Upgrade `kubelet` and `kubectl`
  - Upgrade the kubelet and kubectl
-```
-   # replace x in 1.37.x-* with the latest patch version
-   sudo apt-mark unhold kubelet kubectl && \
-   sudo apt-get update && sudo apt-get install -y kubelet='1.37.x-*' kubectl='1.37.x-*' && \
-   sudo apt-mark hold kubelet kubectl
-```
+   ```
+    # replace x in 1.37.x-* with the latest patch version
+    sudo apt-mark unhold kubelet kubectl && \
+    sudo apt-get update && sudo apt-get install -y kubelet='1.37.x-*' kubectl='1.37.x-*' && \
+    sudo apt-mark hold kubelet kubectl
+   ```
  - Restart the kubelet
- ```
-   sudo systemctl daemon-reload
-   sudo systemctl restart kubelet
-```
+   ```
+    sudo systemctl daemon-reload
+    sudo systemctl restart kubelet
+   ```
    
 #### 2.5 Uncordon the node
  - Bring the node back online by marking it schedulable
@@ -265,14 +265,14 @@ Three different network ranges serve different purposes.
 #### 3.1 Align to next available minor release from Kubernetes package repository
  - [guidelines](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/change-package-repository/)
 #### 3.2 Upgrade `kubeadm` and `kubectl`
- ```
- sudo apt-mark unhold kubeadm kubectl && \
- sudo apt-get update && sudo apt-get install -y kubeadm='1.37.x-*' kubectl='1.37.x-*' && \
- sudo apt-mark hold kubeadm kubectl
- ```
- ```
- sudo kubeadm upgrade node
- ```
+     ```
+      sudo apt-mark unhold kubeadm kubectl && \
+      sudo apt-get update && sudo apt-get install -y kubeadm='1.37.x-*' kubectl='1.37.x-*' && \
+      sudo apt-mark hold kubeadm kubectl
+     ```
+     ```
+      sudo kubeadm upgrade node
+     ```
 
 #### 3.3 Drain the node
  ```
