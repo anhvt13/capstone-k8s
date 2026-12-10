@@ -300,6 +300,8 @@ sudo apt-mark hold kubelet
  - The HA architecture aims to eliminate single points of failure by distributing control-plane components across multiple Availability Zones
  - The Kubernetes API endpoint is exposed through an AWS Network Load Balancer, while the control-plane nodes maintain the cluster's management capabilities
 ### Project Overview
+
+---
  - Solution: Stacked etcd. This approach requires less infrastructure. The etcd members and control plane nodes are co-located
  - Control Plane: Manages cluster operations, scheduling, API requests, and overall cluster state. At least three control plane nodes across separate AZs
  - Worker Nodes: Run application workloads through Kubernetes Pods
@@ -309,4 +311,5 @@ sudo apt-mark hold kubelet
  - Networking Infrastructure: Uses private subnets and NAT Gateway connectivity to allow worker nodes to retrieve container images and access external resources
 ### Project Architecture
 
+---
 ![K8s HA Cluster Architecture Diagram](images/K8s-HA-Architecting.jpg)
