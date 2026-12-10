@@ -85,12 +85,13 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
  - Cluster Bootstrap: kubeadm
  - Pod Networking: CNI plugin (Calico)
  - Operating System: Ubuntu
+ - Apply High Availability Cluster architecture
 
 ## Project Architecture
 
 ![K8s Self Managed Architecture Diagram](images/K8s-Self-Manage-Architecting.jpg)
 
-## Steps to set up the Kubernetes cluster
+## Bootstrap Self-Manage Kubernetes cluster with `kubeadm`
 ### Setup Master Node
 #### 1. Provision EC2 Instances
  - Create one EC2 instance as master node
@@ -178,7 +179,7 @@ Three different network ranges serve different purposes.
 ---
  - Self-managed Kubernetes provides greater control over cluster architecture and configuration, but introduces additional operational complexity
 
-### Upgrade Kubernetes cluster with `kubeadm`
+## Upgrade Kubernetes cluster with `kubeadm`
 
 ---
  - Upgrade one minor version at a time. Skipping MINOR versions when upgrading is **unsupported**
@@ -294,3 +295,18 @@ sudo apt-mark hold kubelet
    ```
    kubectl uncordon <node-to-uncordon>
    ```
+
+## Creating Highly Available (HA) Kubernetes Clusters with `kubeadm`
+ - The HA architecture aims to eliminate single points of failure by distributing control-plane components across multiple Availability Zones
+ - The Kubernetes API endpoint is exposed through an AWS Network Load Balancer, while the control-plane nodes maintain the cluster's management capabilities
+### Project Overview
+ - Solution: Stacked etcd. This approach requires less infrastructure. The etcd members and control plane nodes are co-located
+ - Control Plane: Manages cluster operations, scheduling, API requests, and overall cluster state. At least three control plane nodes across separate AZs
+ - Worker Nodes: Run application workloads through Kubernetes Pods
+ - Container Runtime: Uses containerd to manage container lifecycle and execution
+ - Networking: Uses a Kubernetes CNI plugin Calico to enable Pod-to-Pod communication across nodes
+ - Load Balancing: Uses an AWS Network Load Balancer (NLB) as the stable API endpoint for the HA control plane
+ - Networking Infrastructure: Uses private subnets and NAT Gateway connectivity to allow worker nodes to retrieve container images and access external resources
+### Project Architecture
+
+![K8s HA Cluster Architecture Diagram](images/K8s-HA-Architecting.jpg)
