@@ -305,7 +305,6 @@ sudo apt-mark hold kubelet
 
 ## Project Overview
 
----
  - Solution: Stacked etcd. This approach requires less infrastructure. The etcd members and control plane nodes are co-located
  - Control Plane: Manages cluster operations, scheduling, API requests, and overall cluster state. At least three control plane nodes across separate AZs
  - Worker Nodes: Run application workloads through Kubernetes Pods
@@ -315,7 +314,6 @@ sudo apt-mark hold kubelet
  - Networking Infrastructure: Uses private subnets and NAT Gateway connectivity to allow worker nodes to retrieve container images and access external resources
 ## Project Architecture
 
----
 ![K8s HA Cluster Architecture Diagram](images/K8s-HA-Architecting.jpg)
 
 
@@ -382,8 +380,6 @@ sudo apt-mark hold kubelet
 
    
 ## Troubleshooting
-
----
 ### NLB Hairpinning with Client-IP Preservation
 - Problem: The important detail is that EC2 master node was doing two jobs.
   - Acting as the client connecting to the Kubernetes API through the internal NLB
@@ -413,5 +409,13 @@ Different source and destination IPs on the traffic and this avoids the self-con
   | master-node → NLB | 10.0.2.12   | 10.0.2.247     |
   | NLB → master-node | 10.0.2.247  | 10.0.2.12      |
   
+
+### Quorum
+ - Quorum of etcd is the **minimum** number of nodes that needs to keep the cluster functioning
+ - Quorum formular = (Total Nodes / 2) + 1
+ - In etcd cluster running in HA mode, it needs a quorum of etcd nodes to be perform read / write operations.
+   Without quorum, etcd cannot elect a leader or commit new writes. The Kubernetes API server can **NOT** create, update, or delete resources, and the scheduler cannot place new pods.
+ - Example: for 3 nodes etcd cluster, the quorum is 2 nodes. If only 1 etcd node is available, the api-server won't let you access for write/read cause the etcd could not reach
+   a quorum required. The cluster will be freezes and access to it will be denied.
 
 
