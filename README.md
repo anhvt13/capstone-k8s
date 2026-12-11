@@ -368,14 +368,14 @@ sudo apt-mark hold kubelet
     * Certificate signing request was sent to apiserver and a response was received.
     * The Kubelet was informed of the new secure connection details.
     ```
-### Verify a complete HA cluster
- - Three master nodes and three work nodes are distributing across multiple Availability Zones  
+### 6. Verify a complete HA cluster
+ - Three master nodes and three worker nodes are distributing across multiple Availability Zones manage deployment of three resilient pods  
    ![K8s HA Cluster](images/K8s-HA-Cluster.png)
 
- - Simulate an AZ outage where the failure of master-node-1 won't effect to the cluster, get access to master-node-2 at another AZ to monitor pods resilient  
+ - Simulate an AZ outage where the failure of master-node-1 won't effect to the cluster, get access to master-node-2 at another AZ to monitor pods resilient     
    ![K8s CP Outage](images/K8s-CP-Outage.png)
 
- - Cluster will be freezes and all access to it will be denied if quorum loss  
+ - Cluster will be freezes and all access to it will be denied when total 2/3 master nodes are failed -> quorum loss  
    ![K8s Quorum Loss](images/K8s-Quorum-Loss.png)
 
    
