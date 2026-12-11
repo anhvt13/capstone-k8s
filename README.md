@@ -67,7 +67,7 @@
   - Reduces the risk of concentrating replicas on a single node.
 - Trade-off: 
   - DoNotSchedule: strictly distribution can leave Pods in Pending state when eligible nodes are unavailable or insufficient. This prioritizes placement guarantees over scheduling flexibility.
-  - ScheduleAnyway: scheduling flexibility help maintaining the desired replica count. May allow uneven distribution,
+  - ScheduleAnyway: scheduling flexibility help maintaining the desired replica count. May allow uneven distribution.
 
 Set up NoSchedule taint to prevents ordinary application Pods from being scheduled on the control-plane node.
 
@@ -118,6 +118,7 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
  - Configure the Pod CIDR
  - Configure the Service CIDR
  - Configure kubectl
+### 6. Install Calico as CNI adds-on
 
 ### Setup Worker Node
 #### 1. Perform similarly process on Master Node on steps 1-4 
@@ -296,10 +297,13 @@ sudo apt-mark hold kubelet
    kubectl uncordon <node-to-uncordon>
    ```
 
-## Creating Highly Available (HA) Kubernetes Clusters with `kubeadm`
+# Highly Available (HA) Kubernetes Clusters with `kubeadm`
  - The HA architecture aims to eliminate single points of failure by distributing control-plane components across multiple Availability Zones
- - The Kubernetes API endpoint is exposed through an AWS Network Load Balancer, while the control-plane nodes maintain the cluster's management capabilities
-### Project Overview
+ - Continuous Cluster Management: By running multiple redundant control plane nodes behind a load balancer, the Kubernetes API remains reachable and responsive if a master node goes offline
+ - Data Persistence and Quorum: Replicating the etcd key-value store across multiple nodes ensures that the cluster's configuration and state are never lost.
+ - Uninterrupted Application Traffic and Zero-Downtime Maintenance
+
+## Project Overview
 
 ---
  - Solution: Stacked etcd. This approach requires less infrastructure. The etcd members and control plane nodes are co-located
@@ -309,7 +313,105 @@ sudo apt-mark hold kubelet
  - Networking: Uses a Kubernetes CNI plugin Calico to enable Pod-to-Pod communication across nodes
  - Load Balancing: Uses an AWS Network Load Balancer (NLB) as the stable API endpoint for the HA control plane
  - Networking Infrastructure: Uses private subnets and NAT Gateway connectivity to allow worker nodes to retrieve container images and access external resources
-### Project Architecture
+## Project Architecture
 
 ---
 ![K8s HA Cluster Architecture Diagram](images/K8s-HA-Architecting.jpg)
+
+
+## Build the HA Kubernetes Clusters
+### 1. Setup Master Node
+ - Following the process to setup master node from self-manage cluster on steps 1-4
+### 2. Initialize the Control Plane
+ - Execute command: `sudo kubeadm init --control-plane-endpoint <NLB_DNS>:<NLB_PORT> --upload-certs --pod-network-cidr=192.168.0.0/16`
+ - Once the initialize finished successfully, you should see its outcome:
+   ```
+   Your Kubernetes control-plane has initialized successfully!
+   To start using your cluster, you need to run the following as a regular user:
+
+      mkdir -p $HOME/.kube
+      sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+      sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+   Alternatively, if you are the root user, you can run:
+    export KUBECONFIG=/etc/kubernetes/admin.conf
+
+   You should now deploy a pod network to the cluster.
+   Run "kubectl apply -f [podnetwork].yaml" with one of the options listed at:
+    https://kubernetes.io/docs/concepts/cluster-administration/addons/
+
+   You can now join any number of control-plane nodes running the following command on each as root:
+    kubeadm join <NLB_DNS>:6443 --token <value> --discovery-token-ca-cert-hash sha256:<value> --control-plane --certificate-key <value>
+
+   Please note that the certificate-key gives access to cluster sensitive data, keep it secret!
+   As a safeguard, uploaded-certs will be deleted in two hours; If necessary, you can use
+   "kubeadm init phase upload-certs --upload-certs" to reload certs afterward.
+
+   Then you can join any number of worker nodes by running the following on each as root:
+    kubeadm join <NLB_DNS>:6443 --token <value> --discovery-token-ca-cert-hash sha256:<value>
+   ```
+### 3. Join Control Plans into Cluster
+   - Successful joined a control plan outcome:
+      ```
+      This node has joined the cluster and a new control plane instance was created:
+    
+      * Certificate signing request was sent to apiserver and approval was received.
+      * The Kubelet was informed of the new secure connection details.
+      * Control plane label and taint were applied to the new node.
+      * The Kubernetes control plane instances scaled up.
+      * A new etcd member was added to the local/stacked etcd cluster.
+      ```
+### 4. Setup Worker Node
+ - Following the process to setup worker node from self-manage cluster
+### 5. Joining Worker Nodes into Cluster
+ - Success joined a work node outcome:
+    ```
+    This node has joined the cluster:
+    * Certificate signing request was sent to apiserver and a response was received.
+    * The Kubelet was informed of the new secure connection details.
+    ```
+### Verify a complete HA cluster
+ - Three master nodes and three work nodes are distributing across multiple Availability Zones  
+   ![K8s HA Cluster](images/K8s-HA-Cluster.png)
+
+ - Simulate an AZ outage where the failure of master-node-1 won't effect to the cluster, get access to master-node-2 at another AZ to monitor pods resilient  
+   ![K8s CP Outage](images/K8s-CP-Outage.png)
+
+ - Cluster will be freezes and all access to it will be denied if quorum loss  
+   ![K8s Quorum Loss](images/K8s-Quorum-Loss.png)
+
+   
+## Troubleshooting
+
+---
+### NLB Hairpinning with Client-IP Preservation
+- Problem: The important detail is that EC2 master node was doing two jobs.
+  - Acting as the client connecting to the Kubernetes API through the internal NLB
+  - Acting as the only registered backend target receiving traffic from the NLB
+
+Consequently, the NLB could forward master node's connection back to node itself. This is known as *hairpinning*, also called a loopback connection  
+With client-IP preservation enabled, the NLB retains the original source IP when forwarding traffic to the target. For example:
+
+| Connection Stage  | Source IP  | Destination IP |
+|-------------------|------------|----------------|
+| master-node → NLB | 10.0.2.12  | 10.0.2.247     |
+| NLB → master-node | 10.0.2.12  | 10.0.2.12      |
+
+The second connection is problematic because NLB retains the client's source IP. Then forwarding the traffic to registered target which is exactly the same master node.  
+Introduce a hairpin scenario when *client-IP preservation* is *enabled* which configured in target group by default.
+- Solution: **Disable** preserve client IP addresses. The NLB uses its own private IP as the source address when forwarding to the target.
+```
+  aws elbv2 modify-target-group-attributes \
+  --target-group-arn <TARGET_GROUP_ARN> \
+  --attributes Key=preserve_client_ip.enabled,Value=false \
+  --region <AWS_REGION>
+```
+Different source and destination IPs on the traffic and this avoids the self-connection issue
+
+  | Connection Stage  | Source IP   | Destination IP |
+  |-------------------|-------------|----------------|
+  | master-node → NLB | 10.0.2.12   | 10.0.2.247     |
+  | NLB → master-node | 10.0.2.247  | 10.0.2.12      |
+  
+
+

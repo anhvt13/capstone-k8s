@@ -5,7 +5,7 @@ metadata:
   labels:
     app: simple-app
 spec:
-  replicas: 2
+  replicas: 6
   selector:
     matchLabels:
       app: simple-app
@@ -14,6 +14,23 @@ spec:
       labels:
         app: simple-app
     spec:
+      topologySpreadConstraints:
+        # Spread Pods across Availability Zones - Maximum permitted difference in Pod counts is 1
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: simple-app
+
+        # Spread Pods across individual host name (do NOT exclude control-plane nodes by default)
+        # Combine with NoSchedule taint from control-plane configured to prevent pods from being scheduled on control-plane node
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: simple-app
       containers:
         - name: simple-app
           image: vietaws/arm:v5
