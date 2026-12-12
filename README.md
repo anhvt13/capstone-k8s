@@ -175,14 +175,10 @@ Three different network ranges serve different purposes.
 | Pod CIDR     | 192.168.0.0/16 | Pod's IP allocation and networking |
 | Service CIDR | 10.96.0.0/12   | ClusterIP allocation               |
 
-### Key Consideration: 
-
----
+### Key Consideration:
  - Self-managed Kubernetes provides greater control over cluster architecture and configuration, but introduces additional operational complexity
 
 ## Upgrade Kubernetes cluster with `kubeadm`
-
----
  - Upgrade one minor version at a time. Skipping MINOR versions when upgrading is **unsupported**
  - Strategy: Rolling Update - Upgrading one nodes at a time
  - Alternative considered: 
@@ -317,7 +313,7 @@ sudo apt-mark hold kubelet
 ## Build the HA Kubernetes clusters
 ### 1. Setup Master Node
  - Following the process to setup master node from self-manage cluster on steps 1-4
-### 2. Initialize the Control Plane
+### 2. Initialize the Control Plan
  - Execute command: `sudo kubeadm init --control-plane-endpoint <NLB_DNS>:<NLB_PORT> --upload-certs --pod-network-cidr=192.168.0.0/16`
  - Once the initialize finished successfully, you should see its outcome:
    ```
@@ -345,7 +341,7 @@ sudo apt-mark hold kubelet
    Then you can join any number of worker nodes by running the following on each as root:
     kubeadm join <NLB_DNS>:6443 --token <value> --discovery-token-ca-cert-hash sha256:<value>
    ```
-### 3. Join Control Plans into cluster
+### 3. Join Control Plan(s) into cluster
    - Successful joined a control plan outcome:
       ```
       This node has joined the cluster and a new control plane instance was created:
@@ -358,14 +354,14 @@ sudo apt-mark hold kubelet
       ```
 ### 4. Setup Worker Node
  - Following the process to setup worker node from self-manage cluster
-### 5. Joining Worker Nodes into cluster
+### 5. Joining Worker Node(s) into cluster
  - Success joined a work node outcome:
     ```
     This node has joined the cluster:
     * Certificate signing request was sent to apiserver and a response was received.
     * The Kubelet was informed of the new secure connection details.
     ```
-### 6. Verify a complete HA cluster
+### 6. Verify complete HA K8s cluster
  - Three master nodes and three worker nodes are distributing across multiple Availability Zones manage deployment of three resilient pods  
    ![K8s HA Cluster](images/K8s-HA-Cluster.png)
 
