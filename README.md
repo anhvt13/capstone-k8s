@@ -79,8 +79,8 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
 
 ## Project Objective
  - Build a self-managed kubernetes cluster manually using EC2 instances
- - Master Node - Control Plan: Manages the cluster and schedules workloads
- - Worker Nodes - Data Plan: Run container workloads inside Pods
+ - Master Node - Control Plane: Manages the cluster and schedules workloads
+ - Worker Nodes - Data Plane: Run container workloads inside Pods
  - Container Runtime: containerd
  - Cluster Bootstrap: kubeadm
  - Pod Networking: CNI plugin (Calico)
@@ -112,7 +112,7 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
  - Establishing Pod-to-Pod communication
  - Configuring network interfaces and routes
  - Enabling communication between Pods across different worker nodes
-#### 5. Initialize Control Plan
+#### 5. Initialize Control Plane
  - Execute `sudo kubeadm init --pod-network-cidr=192.168.0.0/16 --service-cidr=10.96.0.0/12 --apiserver-advertise-address=<master-private-ip> --node-name master` which is responsible for:
  - Initializes the Kubernetes control plane: kube-apiserver, kube-scheduler, kube-controller-manager, etcd
  - Configure the Pod CIDR
@@ -203,7 +203,7 @@ Three different network ranges serve different purposes.
     sudo apt-mark hold kubeadm
     ```
  - Verify the upgrade got the expected version: `kubeadm version`
- - Verify the upgrade plan: `sudo kubeadm upgrade plan` - It is a planning and validation step which identify all control-plan components that need upgrading before actually performing the upgrade.
+ - Verify the upgrade plan: `sudo kubeadm upgrade plan` - It is a planning and validation step which identify all control-plane components that need upgrading before actually performing the upgrade.
    ```
     [upgrade] Fetching available versions
     
@@ -313,7 +313,7 @@ sudo apt-mark hold kubelet
 ## Build the HA Kubernetes clusters
 ### 1. Setup Master Node
  - Following the process to setup master node from self-manage cluster on steps 1-4
-### 2. Initialize the Control Plan
+### 2. Initialize the Control Plane
  - Execute command: `sudo kubeadm init --control-plane-endpoint <NLB_DNS>:<NLB_PORT> --upload-certs --pod-network-cidr=192.168.0.0/16`
  - Once the initialize finished successfully, you should see its outcome:
    ```
@@ -341,8 +341,8 @@ sudo apt-mark hold kubelet
    Then you can join any number of worker nodes by running the following on each as root:
     kubeadm join <NLB_DNS>:6443 --token <value> --discovery-token-ca-cert-hash sha256:<value>
    ```
-### 3. Join Control Plan(s) into cluster
-   - Successful joined a control plan outcome:
+### 3. Join Control Planes into cluster
+   - Successful joined a control plane outcome:
       ```
       This node has joined the cluster and a new control plane instance was created:
     
