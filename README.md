@@ -395,7 +395,7 @@ Introduce a hairpin scenario when *client-IP preservation* is *enabled* which co
   --attributes Key=preserve_client_ip.enabled,Value=false \
   --region <AWS_REGION>
 ```
-Different source and destination IPs on the traffic and this avoids the self-connection issue
+Different source and destination IPs on the traffic and this avoids the loopback connection issue
 
   | Connection Stage  | Source IP   | Destination IP |
   |-------------------|-------------|----------------|
@@ -409,6 +409,6 @@ Different source and destination IPs on the traffic and this avoids the self-con
  - In etcd cluster running in HA mode, it needs a quorum of etcd nodes to be perform read / write operations.
    Without quorum, etcd cannot elect a leader or commit new writes. The Kubernetes API server can **NOT** create, update, or delete resources, and the scheduler cannot place new pods.
  - Example: for 3 nodes etcd cluster, the quorum is 2 nodes. If only 1 etcd node is available, the api-server won't let you access for write/read cause the etcd could not reach
-   a quorum required. The cluster will be freezes and access to it will be denied.
+   a quorum required. The cluster will be freezes and access to it will be denied as consequent which been described above.
 
 
