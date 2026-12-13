@@ -263,13 +263,13 @@ Three different network ranges serve different purposes.
 #### 3.1 Changing the package repository
  - [guidelines](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/change-package-repository/)
 #### 3.2 Upgrade `kubeadm` and `kubectl`
-     ```
-      sudo apt-mark unhold kubeadm kubectl && \
-      sudo apt-get update && sudo apt-get install -y kubeadm='1.37.x-*' kubectl='1.37.x-*' && \
-      sudo apt-mark hold kubeadm kubectl
+ ```
+ sudo apt-mark unhold kubeadm kubectl && \
+ sudo apt-get update && sudo apt-get install -y kubeadm='1.37.x-*' kubectl='1.37.x-*' && \
+ sudo apt-mark hold kubeadm kubectl
  
-      sudo kubeadm upgrade node
-     ```
+ sudo kubeadm upgrade node
+ ```
 
 #### 3.3 Drain the node
  ```
@@ -277,16 +277,16 @@ Three different network ranges serve different purposes.
  ```  
 #### 3.4 Upgrade `kubelet`
  - Upgrade the kubelet
- ```
+```
 sudo apt-mark unhold kubelet && \
 sudo apt-get update && sudo apt-get install -y kubelet='1.37.x-*' && \
 sudo apt-mark hold kubelet
- ```
+```
  - Restart the kubelet
-  ```
-    sudo systemctl daemon-reload
-    sudo systemctl restart kubelet
-  ```
+```
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+```
 #### 3.5 Uncordon the node
    ```
    kubectl uncordon <node-to-uncordon>
