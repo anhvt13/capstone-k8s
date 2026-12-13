@@ -267,8 +267,7 @@ Three different network ranges serve different purposes.
       sudo apt-mark unhold kubeadm kubectl && \
       sudo apt-get update && sudo apt-get install -y kubeadm='1.37.x-*' kubectl='1.37.x-*' && \
       sudo apt-mark hold kubeadm kubectl
-     ```
-     ```
+ 
       sudo kubeadm upgrade node
      ```
 
