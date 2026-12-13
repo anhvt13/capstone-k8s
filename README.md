@@ -305,7 +305,7 @@ sudo apt-mark hold kubelet
 ### Backup and Restore workflow
 ![K8s ETCD Backup/Restore Diagram](images/K8s-etcd-backup-restore.jpg)
 
-### 1.Install `etcdctl` and `etcdutl` on the control plane node
+### 1. Install `etcdctl` and `etcdutl` on the control plane node
 ```
 # Check the etcd version on the cluster and download the same version of the tools
 kubectl -n kube-system describe pod -l component=etcd | grep Image:
@@ -319,7 +319,7 @@ etcdctl version
 etcdutl version
 ```
 
-### 2.Take the backup
+### 2. Take the backup
 ```
 sudo etcdctl \
 --endpoints=https://127.0.0.1:2379 \
@@ -341,7 +341,7 @@ Verify the snapshot
 ```
 sudo etcdutl --write-out=table snapshot status /opt/etcd-snapshot.db
 ```
-### 3.Restore the backup
+### 3. Restore the backup
  - In order to prevent the Kubernetes API servers from writing to etcd while you're restoring an older etcd snapshot. Also recommends restarting Kubernetes components (kube-scheduler, kube-controller-manager, kubelet) to ensure that they don't rely on some stale data. Follow these steps to restore etcd:
      - stop all API server instances
      - restore state in all etcd instances
