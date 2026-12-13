@@ -353,8 +353,10 @@ sudo etcdutl --write-out=table snapshot status snapshot.db
 
  - Stop all K8s component by move all manifest files into a `tmp` directory 
    ```
+   # Stop the control plan by move all manifest file out of /etc/kubernetes/manifests directory
    cd /etc/kubernetes/manifests
    sudo mv *.yaml /tmp
+   
    sudo ls -l /tmp       # expected to see all k8s component manifest file located here
    ```
  - Restore the snapshot into a new data directory (ex: /var/lib/etcd-backup). The directory must NOT exist already.  
@@ -382,7 +384,7 @@ sudo etcdutl --write-out=table snapshot status snapshot.db
    sudo systemctl restart kubelet
    ```
    
- - Pre-backup: Deployed 3 pods on worker node, simulate the crash by delete the deployment and make sure there's no pod running  
+ - Pre-backup: Deployed 3 pods on worker node, simulate etcd becomes unavailable by delete the deployment and make sure there's no pod running  
    ![K8s Pre Backup](images/K8s-pre-backup.png)
  - Backup and restore etcd: Validate etcd manifest was mounted to new hostPath directory. Restart both control plane and kubelet then deployment is back to the state of the backup
    ![K8s Restored](images/K8s-restored.png)
