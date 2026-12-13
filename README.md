@@ -178,7 +178,7 @@ Three different network ranges serve different purposes.
 ### Key Consideration:
  - Self-managed Kubernetes provides greater control over cluster architecture and configuration, but introduces additional operational complexity
 
-## Upgrade Kubernetes cluster with `kubeadm`
+## Upgrade Kubernetes cluster
  - Upgrade one minor version at a time. Skipping MINOR versions when upgrading is **unsupported**
  - Strategy: Rolling Update - Upgrading one nodes at a time
  - Alternative considered: 
@@ -293,7 +293,90 @@ sudo apt-mark hold kubelet
    kubectl uncordon <node-to-uncordon>
    ```
 
-# Highly Available (HA) Kubernetes Clusters with `kubeadm`
+## Kubernetes ETCD Backup And Restore
+### What is etcd
+ - etcd is the key-value database that stores the whole state of the cluster: every pod, deployment, secret, config map and so on. If you lose the etcd data, you lose the cluster, even if the nodes are still running. That is why taking a backup of etcd is an important
+ - On a kubeadm cluster, etcd runs as a static pod on the control plane node. Its manifest is `/etc/kubernetes/manifests/etcd.yaml` and its data is in `/var/lib/etcd` on the node.
+### etcdctl and etcdutl
+
+ - `etcdctl` talks to a running etcd server over the network. Use to take the **backup** as a snapshot file
+ - `etcdutl` works directly on etcd data files. Use to **restore** from a snapshot
+
+### Backup and Restore workflow
+![K8s ETCD Backup/Restore Diagram](images/K8s-etcd-backup-restore.jpg)
+
+### 1.Install `etcdctl` and `etcdutl` on the control plane node
+```
+# Check the etcd version on the cluster and download the same version of the tools
+kubectl -n kube-system describe pod -l component=etcd | grep Image:
+
+ETCD_VER=v3.7.0
+curl -LO https://github.com/etcd-io/etcd/releases/download/${ETCD_VER}/etcd-${ETCD_VER}-linux-amd64.tar.gz
+tar xzf etcd-${ETCD_VER}-linux-amd64.tar.gz
+sudo install -m 755 etcd-${ETCD_VER}-linux-amd64/etcdctl etcd-${ETCD_VER}-linux-amd64/etcdutl /usr/local/bin/
+
+etcdctl version
+etcdutl version
+```
+
+### 2.Take the backup
+```
+sudo etcdctl \
+--endpoints=https://127.0.0.1:2379 \
+--cacert=/etc/kubernetes/pki/etcd/ca.crt \
+--cert=/etc/kubernetes/pki/etcd/server.crt \
+--key=/etc/kubernetes/pki/etcd/server.key \
+snapshot save snapshot.db
+```
+Extracting all required parameters from manifest /etcd.yaml
+
+| etcdctl params | etcd key from the manifest | Default value on the cluster          |
+|----------------|----------------------------|---------------------------------------|
+| `--endpoints`  | `--listen-client-urls`     | `https://127.0.0.1:2379`              |
+| `--cacert`     | `--trusted-ca-file`        | `/etc/kubernetes/pki/etcd/ca.crt`     |
+| `--cert`       | `--cert-file`              | `/etc/kubernetes/pki/etcd/server.crt` |
+| `--key`        | `--key-file`               | `/etc/kubernetes/pki/etcd/server.key` |
+
+Verify the snapshot
+```
+sudo etcdutl --write-out=table snapshot status /opt/etcd-snapshot.db
+```
+### 3.Restore the backup
+ - In order to prevent the Kubernetes API servers from writing to etcd while you're restoring an older etcd snapshot. Also recommends restarting Kubernetes components (kube-scheduler, kube-controller-manager, kubelet) to ensure that they don't rely on some stale data. Follow these steps to restore etcd:
+     - stop all API server instances
+     - restore state in all etcd instances
+     - restart all API server instances
+
+ - Stop all K8s component by move all files into a temporary directory 
+   ```
+   cd /etc/kubernetes/manifests
+   sudo mv *.yaml /tmp
+   ```
+ - Restore the snapshot into a new data directory (ex: /var/lib/etcd-backup). The directory must NOT exist already.  
+  `sudo etcdutl snapshot restore snapshot.db --data-dir /var/lib/etcd-backup`  
+
+ - Point etcd to the new directory. Edit the etcd manifest and change the hostPath of the volume named etcd-data from `/var/lib/etcd` to `/var/lib/etcd-backup`. Do NOT change anything else.
+   ```
+    sudo vi /etc/kubernetes/manifests/etcd.yaml
+
+     volumes:
+     - hostPath:
+       path: /var/lib/etcd-backup     # was /var/lib/etcd
+       type: DirectoryOrCreate
+     name: etcd-data
+   ```
+   
+ - Restart control plan by move all K8s components from tmp directory back to parent directory `/etc/kubernetes/manifests`
+ - The kubelet sees that the manifest has changed and recreates the etcd pod on its own, this takes a few minutes. If the etcd or the API server containers do not come back after a couple of minutes, restart the kubelet
+   ```
+   sudo mv /tmp/*.yaml .
+   sudo systemctl restart kubelet
+   ```
+ - Verify that etcd manifest was mounted to new hostPath and the cluster is back in the state of the backup
+
+
+
+# Highly Available (HA) Kubernetes Clusters
  - The HA architecture aims to eliminate single points of failure by distributing control-plane components across multiple Availability Zones
  - Continuous Cluster Management: By running multiple redundant control plane nodes behind a load balancer, the Kubernetes API remains reachable and responsive if a master node goes offline
  - Data Persistence and Quorum: Replicating the etcd key-value store across multiple nodes ensures that the cluster's configuration and state are never lost.
