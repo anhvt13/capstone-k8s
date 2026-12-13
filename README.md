@@ -131,9 +131,9 @@ kubectl taint nodes minikube node-role.kubernetes.io/control-plane=:NoSchedule
 ---
  - Problem: worker node's kubeconfig was using its node authorization - which restricts its access to its own Node object and related resources. Executing on the EC2 worker node, Kubernetes returned an authorization error:
 ```
-kubectl get pods
-Error from server (Forbidden):
-User "system:node:ip-10-0-2-71" cannot list resource "nodes"
+kubectl get nodes
+E1213 13:05:01.419017    2651 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp 127.0.0.1:8080: connect: connection refused"
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
 ```
  - Solution: overwrite node's kubeconfig with administrator kubeconfig from the master node - provides administrative access to the Kubernetes cluster
 
@@ -311,9 +311,9 @@ kubectl uncordon <node-to-uncordon>
 kubectl -n kube-system describe pod -l component=etcd | grep Image:
 
 ETCD_VER=v3.7.0
-curl -LO https://github.com/etcd-io/etcd/releases/download/${ETCD_VER}/etcd-${ETCD_VER}-linux-amd64.tar.gz
-tar xzf etcd-${ETCD_VER}-linux-amd64.tar.gz
-sudo install -m 755 etcd-${ETCD_VER}-linux-amd64/etcdctl etcd-${ETCD_VER}-linux-amd64/etcdutl /usr/local/bin/
+curl -LO https://github.com/etcd-io/etcd/releases/download/${ETCD_VER}/etcd-${ETCD_VER}-linux-arm64.tar.gz
+tar xzf etcd-${ETCD_VER}-linux-arm64.tar.gz
+sudo install -m 755 etcd-${ETCD_VER}-linux-arm64/etcdctl etcd-${ETCD_VER}-linux-arm64/etcdutl /usr/local/bin/
 
 etcdctl version
 etcdutl version
@@ -328,7 +328,11 @@ sudo etcdctl \
 --key=/etc/kubernetes/pki/etcd/server.key \
 snapshot save snapshot.db
 ```
-Extracting all required parameters from manifest /etcd.yaml
+Extracting all required parameters from etcd manifest 
+```
+sudo cd /etc/kubernetes/manifests/
+sudo cat etcd.yaml
+```
 
 | etcdctl params | etcd key from the manifest | Default value on the cluster          |
 |----------------|----------------------------|---------------------------------------|
@@ -339,7 +343,7 @@ Extracting all required parameters from manifest /etcd.yaml
 
 Verify the snapshot
 ```
-sudo etcdutl --write-out=table snapshot status /opt/etcd-snapshot.db
+sudo etcdutl --write-out=table snapshot status snapshot.db
 ```
 ### 3. Restore the backup
  - In order to prevent the Kubernetes API servers from writing to etcd while you're restoring an older etcd snapshot. Also recommends restarting Kubernetes components (kube-scheduler, kube-controller-manager, kubelet) to ensure that they don't rely on some stale data. Follow these steps to restore etcd:
@@ -347,10 +351,11 @@ sudo etcdutl --write-out=table snapshot status /opt/etcd-snapshot.db
      - restore state in all etcd instances
      - restart all API server instances
 
- - Stop all K8s component by move all files into a temporary directory 
+ - Stop all K8s component by move all manifest files into a `tmp` directory 
    ```
    cd /etc/kubernetes/manifests
    sudo mv *.yaml /tmp
+   sudo ls -l /tmp       # expected to see all k8s component manifest file located here
    ```
  - Restore the snapshot into a new data directory (ex: /var/lib/etcd-backup). The directory must NOT exist already.  
   `sudo etcdutl snapshot restore snapshot.db --data-dir /var/lib/etcd-backup`  
@@ -366,14 +371,21 @@ sudo etcdutl --write-out=table snapshot status /opt/etcd-snapshot.db
      name: etcd-data
    ```
    
- - Restart control plan by move all K8s components from tmp directory back to parent directory `/etc/kubernetes/manifests`
+ - Restart control plan by move all K8s components from `tmp` directory back to directory `/etc/kubernetes/manifests`
  - The kubelet sees that the manifest has changed and recreates the etcd pod on its own, this takes a few minutes. If the etcd or the API server containers do not come back after a couple of minutes, restart the kubelet
    ```
+   # Restart the control plan
+   cd /etc/kubernetes/manifests
    sudo mv /tmp/*.yaml .
+   
+   # Restart kubelet
    sudo systemctl restart kubelet
    ```
- - Verify that etcd manifest was mounted to new hostPath and the cluster is back in the state of the backup
-
+   
+ - Pre-backup: Deployed 3 pods on worker node, simulate the crash by delete the deployment and make sure there's no pod running  
+   ![K8s Pre Backup](images/K8s-pre-backup.png)
+ - Backup and restore etcd: Validate etcd manifest was mounted to new hostPath directory. Restart both control plane and kubelet then deployment is back to the state of the backup
+   ![K8s Restored](images/K8s-restored.png)
 
 
 # Highly Available (HA) Kubernetes Clusters

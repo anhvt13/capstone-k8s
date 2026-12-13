@@ -5,7 +5,7 @@ metadata:
   labels:
     app: simple-app
 spec:
-  replicas: 6
+  replicas: 3
   selector:
     matchLabels:
       app: simple-app
@@ -18,7 +18,7 @@ spec:
         # Spread Pods across Availability Zones - Maximum permitted difference in Pod counts is 1
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
-          whenUnsatisfiable: DoNotSchedule
+          whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
               app: simple-app
@@ -27,7 +27,7 @@ spec:
         # Combine with NoSchedule taint from control-plane configured to prevent pods from being scheduled on control-plane node
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: DoNotSchedule
+          whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
               app: simple-app
